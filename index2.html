@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>index2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: white;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .checkbox-group {
+            margin-top: 5px;
+        }
+        .checkbox-group label {
+            display: inline-block;
+            font-weight: normal;
+            margin-left: 5px;
+            margin-right: 15px;
+        }
+        .checkbox-group input {
+            width: auto;
+            margin-right: 5px;
+        }
+        .premium-option {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        hr {
+            margin: 15px 0;
+            border: none;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+        <form id="productForm">
+            <div class="form-group">
+                <label for="productName">Имя продукта:</label>
+                <input type="text" id="productName" required>
+                <div class="error" id="productNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Базовые опции (выберите минимум одну):</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="optionA" value="Опция А">
+                    <label for="optionA">Опция А</label>
+                    
+                    <input type="checkbox" id="optionB" value="Опция B">
+                    <label for="optionB">Опция B</label>
+                    
+                    <input type="checkbox" id="optionC" value="Опция C">
+                    <label for="optionC">Опция C</label>
+                </div>
+                <div class="error" id="baseOptionsError"></div>
+            </div>
+
+            <div class="form-group premium-option">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="premiumOption" value="Premium">
+                    <label for="premiumOption"><strong>Premium</strong> (дополнительная опция)</label>
+                </div>
+                <div class="error" id="premiumError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Количество:</label>
+                <input type="number" id="quantity" min="1" max="99" required>
+                <div class="error" id="quantityError"></div>
+            </div>
+
+            <button type="submit">Сохранить настройки</button>
+        </form>
+
+
+    <script>
+        const form = document.getElementById('productForm');
+        const productNameInput = document.getElementById('productName');
+        const optionA = document.getElementById('optionA');
+        const optionB = document.getElementById('optionB');
+        const optionC = document.getElementById('optionC');
+        const premiumOption = document.getElementById('premiumOption');
+        const quantityInput = document.getElementById('quantity');
+
+        const productNameError = document.getElementById('productNameError');
+        const baseOptionsError = document.getElementById('baseOptionsError');
+        const premiumError = document.getElementById('premiumError');
+        const quantityError = document.getElementById('quantityError');
+
+        function getSelectedBaseOptionsCount() {
+            let count = 0;
+            if (optionA.checked) count++;
+            if (optionB.checked) count++;
+            if (optionC.checked) count++;
+            return count;
+        }
+
+        function getSelectedOptionsList() {
+            let selected = [];
+            if (optionA.checked) selected.push('A');
+            if (optionB.checked) selected.push('B');
+            if (optionC.checked) selected.push('C');
+            if (premiumOption.checked) selected.push('Premium');
+            return selected;
+        }
+
+        form.onsubmit = function(event) {
+            event.preventDefault();
+            
+            let isValid = true;
+            
+            const productName = productNameInput.value.trim();
+            if (productName.length < 3) {
+                productNameError.textContent = 'Имя продукта должно содержать минимум 3 символа';
+                isValid = false;
+            } else {
+                productNameError.textContent = '';
+            }
+            
+            const selectedBaseCount = getSelectedBaseOptionsCount();
+            if (selectedBaseCount === 0) {
+                baseOptionsError.textContent = 'Выберите минимум одну базовую опцию';
+                isValid = false;
+            } else {
+                baseOptionsError.textContent = '';
+            }
+            
+            if (premiumOption.checked && !optionA.checked) {
+                premiumError.textContent = 'При выборе опции "Premium" необходимо также выбрать базовую опцию "Опция А"';
+                isValid = false;
+            } else {
+                premiumError.textContent = '';
+            }
+            
+            const quantity = parseInt(quantityInput.value);
+            if (isNaN(quantity) || quantity < 1 || quantity > 99) {
+                quantityError.textContent = 'Количество должно быть числом от 1 до 99';
+                isValid = false;
+            } else {
+                quantityError.textContent = '';
+            }
+
+            if (isValid) {
+                const params = new URLSearchParams({
+                    productName: productName,
+                    quantity: quantity,
+                    selectedOptions: getSelectedOptionsList().length
+                });
+                
+            }
+        };
+    </script>
+</body>
+</html>
